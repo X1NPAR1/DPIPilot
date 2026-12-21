@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DPIPilot</AssemblyName>
+    <RootNamespace>DPIPilot.App</RootNamespace>
+    <ApplicationIcon>..\..\resources\icons\app.ico</ApplicationIcon>
+    <!-- Release: yönetici zorunlu (WinDivert). Debug: geliştirme/ekran görüntüsü için asInvoker; uygulama yetkiyi kendisi denetler. -->
+    <ApplicationManifest Condition="'$(Configuration)' == 'Release'">app.manifest</ApplicationManifest>
+    <ApplicationManifest Condition="'$(Configuration)' != 'Release'">app.debug.manifest</ApplicationManifest>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DPIPilot.Core\DPIPilot.Core.csproj" />
+    <ProjectReference Include="..\DPIPilot.Engine\DPIPilot.Engine.csproj" />
+    <ProjectReference Include="..\DPIPilot.Probe\DPIPilot.Probe.csproj" />
+    <ProjectReference Include="..\DPIPilot.Startup\DPIPilot.Startup.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\resources\icons\app.ico" Link="Assets\app.ico" />
+    <Resource Include="..\..\resources\icons\logo.png" Link="Assets\logo.png" />
+  </ItemGroup>
+</Project>

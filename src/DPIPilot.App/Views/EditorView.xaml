@@ -1,0 +1,84 @@
+<UserControl x:Class="DPIPilot.App.Views.EditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:l="clr-namespace:DPIPilot.App.Infrastructure">
+    <Border Style="{StaticResource Surface}" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" BorderThickness="1.5">
+        <StackPanel>
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CloseCommand}" Padding="8,6" ToolTip="{l:T Close}" />
+                <TextBlock Text="{l:T EditorTitle}" FontSize="20" FontWeight="SemiBold" Style="{StaticResource Body}" />
+            </DockPanel>
+
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="{l:T ProfileName}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <ui:TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="{l:T BaseMode}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" DisplayMemberPath="Label" HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding Groups}" Margin="0,4,0,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Key}" Style="{StaticResource SectionTitle}" Margin="0,16,0,6" />
+                            <ItemsControl ItemsSource="{Binding}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,10,8" Padding="10,8" CornerRadius="6" Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <CheckBox IsChecked="{Binding Enabled}" MinWidth="0" Padding="6,0,0,0">
+                                                        <TextBlock Text="{Binding Flag}" FontFamily="{StaticResource MonoFont}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                                    </CheckBox>
+                                                    <TextBlock Text="{Binding Help}" Style="{StaticResource Caption}" Margin="28,0,0,0" FontSize="11.5" />
+                                                </StackPanel>
+                                                <ui:TextBox Grid.Column="1" Width="96" VerticalAlignment="Top" Margin="8,0,0,0"
+                                                            Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="{Binding Placeholder}"
+                                                            FontFamily="{StaticResource MonoFont}" ClearButtonEnabled="False"
+                                                            Visibility="{Binding HasValue, Converter={StaticResource Vis}}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Text="{l:T GeneratedCmd}" Style="{StaticResource Caption}" Margin="0,16,0,4" />
+            <DockPanel>
+                <ui:Button DockPanel.Dock="Right" Icon="{ui:SymbolIcon Copy24}" Content="{l:T Copy}" Command="{Binding CopyCommand}" Margin="8,0,0,0" VerticalAlignment="Top" />
+                <Border Style="{StaticResource CodeBox}">
+                    <TextBox Text="{Binding CommandLine, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent"
+                             FontFamily="{StaticResource MonoFont}" FontSize="12.5" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Padding="0" />
+                </Border>
+            </DockPanel>
+            <Border Style="{StaticResource BannerError}" Margin="0,10,0,0" Visibility="{Binding HasErrors, Converter={StaticResource Vis}}">
+                <TextBlock Text="{Binding Errors}" Style="{StaticResource Body}" />
+            </Border>
+            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                <ui:Button Content="{l:T Save}" Icon="{ui:SymbolIcon Save24}" Appearance="Primary" Command="{Binding SaveCommand}" Margin="0,0,8,0" />
+                <ui:Button Content="{l:T Close}" Command="{Binding CloseCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

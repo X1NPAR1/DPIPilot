@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\resources\bin\goodbyedpi.exe" LogicalName="DPIPilot.bin.goodbyedpi.exe" />
+    <EmbeddedResource Include="..\..\resources\bin\WinDivert.dll" LogicalName="DPIPilot.bin.WinDivert.dll" />
+    <EmbeddedResource Include="..\..\resources\bin\WinDivert64.sys" LogicalName="DPIPilot.bin.WinDivert64.sys" />
+    <EmbeddedResource Include="..\..\resources\profiles.json" LogicalName="DPIPilot.profiles.json" />
+    <EmbeddedResource Include="..\..\resources\licenses\*.txt" LogicalName="DPIPilot.licenses.%(Filename).txt" />
+    <InternalsVisibleTo Include="DPIPilot.Tests" />
+  </ItemGroup>
+</Project>

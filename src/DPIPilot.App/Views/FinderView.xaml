@@ -1,0 +1,218 @@
+<UserControl x:Class="DPIPilot.App.Views.FinderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:l="clr-namespace:DPIPilot.App.Infrastructure">
+    <StackPanel>
+        <TextBlock Text="{l:T FinderTitle}" Style="{StaticResource PageTitle}" />
+        <TextBlock Text="{l:T FinderIntro}" Style="{StaticResource PageSubtitle}" Margin="0,4,0,20" />
+
+        <!-- Tarama ayarı ve başlat -->
+        <Border Style="{StaticResource Surface}">
+            <StackPanel>
+                <UniformGrid Columns="2" IsEnabled="{Binding IsRunning, Converter={StaticResource Not}}">
+                    <RadioButton Style="{StaticResource OptionCard}" GroupName="ScanMode" Margin="0,0,6,0"
+                                 IsChecked="{Binding Thorough, Converter={StaticResource Not}}">
+                        <DockPanel>
+                            <ui:SymbolIcon Symbol="Flash24" FontSize="22" Margin="0,0,12,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <StackPanel>
+                                <TextBlock Text="{l:T ScanFast}" FontWeight="SemiBold" Style="{StaticResource Body}" />
+                                <TextBlock Text="{l:T ScanFastDesc}" Style="{StaticResource Caption}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource OptionCard}" GroupName="ScanMode" Margin="6,0,0,0"
+                                 IsChecked="{Binding Thorough}">
+                        <DockPanel>
+                            <ui:SymbolIcon Symbol="DataBarVertical24" FontSize="22" Margin="0,0,12,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                            <StackPanel>
+                                <TextBlock Text="{l:T ScanThorough}" FontWeight="SemiBold" Style="{StaticResource Body}" />
+                                <TextBlock Text="{l:T ScanThoroughDesc}" Style="{StaticResource Caption}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </RadioButton>
+                </UniformGrid>
+                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                    <ui:Button Content="{l:T StartScan}" Icon="{ui:SymbolIcon Play24}" Appearance="Primary" Command="{Binding StartCommand}"
+                               Visibility="{Binding IsRunning, Converter={StaticResource NotVis}}" Padding="18,8" />
+                    <ui:Button Content="{l:T Cancel}" Icon="{ui:SymbolIcon Dismiss24}" Command="{Binding CancelCommand}"
+                               Visibility="{Binding IsRunning, Converter={StaticResource Vis}}" Padding="18,8" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Canlı ilerleme -->
+        <Border Style="{StaticResource Surface}" Margin="0,12,0,0" Visibility="{Binding Log.Count, Converter={StaticResource Vis}}">
+            <StackPanel>
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Percent, StringFormat={}{0:0}%}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PhaseText}" FontWeight="SemiBold" Style="{StaticResource Body}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                </DockPanel>
+                <ProgressBar Value="{Binding Percent}" Maximum="100" Margin="0,10,0,0" Height="4" />
+                <Border Style="{StaticResource CodeBox}" Margin="0,12,0,0" Visibility="{Binding CurrentCmd, Converter={StaticResource Vis}}">
+                    <TextBlock Text="{Binding CurrentCmd, StringFormat=goodbyedpi.exe {0}}" Style="{StaticResource Mono}" />
+                </Border>
+                <TextBlock Text="{l:T ScanLog}" Style="{StaticResource Caption}" Margin="0,14,0,6" />
+                <Border Style="{StaticResource CodeBox}" Padding="0">
+                    <ListBox x:Name="LogList" ItemsSource="{Binding Log}" MaxHeight="220" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="10,2" />
+                                <Setter Property="Focusable" Value="False" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem"><ContentPresenter Margin="10,2" /></ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Ok, Converter={StaticResource OkGlyph}}" Width="16" FontWeight="Bold" Foreground="{Binding Ok, Converter={StaticResource OkBrush}}" FontFamily="{StaticResource MonoFont}" />
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource Mono}" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Sonuç -->
+        <StackPanel Visibility="{Binding HasResult, Converter={StaticResource Vis}}">
+            <!-- Önerilen profil: başlık, ölçümler ve eylem tek kartta -->
+            <Border Style="{StaticResource Surface}" Margin="0,12,0,0" Padding="0" BorderBrush="{DynamicResource AccentFillColorDefaultBrush}" BorderThickness="1.5"
+                    Visibility="{Binding HasBest, Converter={StaticResource Vis}}">
+                <StackPanel>
+                    <DockPanel Margin="20,18,20,0">
+                        <ui:Button DockPanel.Dock="Right" Content="{l:T UseThisProfile}" Icon="{ui:SymbolIcon Checkmark24}" Appearance="Primary"
+                                   Command="{Binding UseBestCommand}" VerticalAlignment="Center" Margin="16,0,0,0" Padding="18,9" />
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Trophy24" Filled="True" FontSize="15" Foreground="#EAB308" />
+                                <TextBlock Text="{l:T Recommended}" FontSize="12" FontWeight="SemiBold" Margin="6,0,0,0" Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="{Binding IspLine, StringFormat=·  {0}}" FontSize="12" Margin="8,0,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Best.Name}" FontSize="22" FontWeight="SemiBold" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                            <TextBlock Text="{Binding Best.Cmd, StringFormat=goodbyedpi.exe {0}}" Style="{StaticResource Mono}" Margin="0,2,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <UniformGrid Columns="4" Margin="20,16,20,0">
+                        <StackPanel><TextBlock Text="{l:T MetricLatency}" Style="{StaticResource Caption}" /><TextBlock Text="{Binding Best.Latency}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:T MetricTargets}" Style="{StaticResource Caption}" /><TextBlock Text="{Binding Best.Targets}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:T MetricControls}" Style="{StaticResource Caption}" /><TextBlock Text="{Binding Best.Controls}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /></StackPanel>
+                        <StackPanel><TextBlock Text="{l:T MetricImpact}" Style="{StaticResource Caption}" /><TextBlock Text="{Binding Best.Impact}" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" /></StackPanel>
+                    </UniformGrid>
+                    <Border Background="{DynamicResource ControlFillColorTertiaryBrush}" CornerRadius="0,0,9,9" Padding="20,10" Margin="0,16,0,0">
+                        <TextBlock Text="{l:T WhyBest}" Style="{StaticResource Caption}" />
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Profil bulunamadı / engel yok vb. -->
+            <Border Margin="0,12,0,0" Visibility="{Binding HasBest, Converter={StaticResource NotVis}}">
+                <Border.Style>
+                    <Style TargetType="Border" BasedOn="{StaticResource BannerWarn}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding ResultIsGood}" Value="True">
+                                <Setter Property="Background" Value="#2616A34A" />
+                                <Setter Property="BorderBrush" Value="#9916A34A" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock Text="{Binding ResultMessage}" FontWeight="SemiBold" Style="{StaticResource Body}" />
+                    <TextBlock Text="{Binding IspLine}" Style="{StaticResource Caption}" />
+                </StackPanel>
+            </Border>
+
+            <!-- DNS engeli -->
+            <Border Style="{StaticResource BannerInfo}" Margin="0,12,0,0" Visibility="{Binding DnsBlocked, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <ui:Button DockPanel.Dock="Right" Content="{l:T SetWindowsDns}" Command="{Binding SetWindowsDnsCommand}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    <StackPanel>
+                        <TextBlock Text="{l:T DnsBlocked}" FontWeight="SemiBold" Style="{StaticResource Body}" />
+                        <TextBlock Text="{l:T DnsBlockedMsg}" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Sıralama: çalışan tüm profiller, puana göre -->
+            <StackPanel Visibility="{Binding Ranked.Count, Converter={StaticResource Vis}}">
+                <TextBlock Text="{l:T Rank}" Style="{StaticResource SectionTitle}" />
+                <Border Style="{StaticResource Surface}" Padding="0">
+                    <ItemsControl ItemsSource="{Binding Ranked}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="16,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" /><ColumnDefinition Width="*" /><ColumnDefinition Width="160" /><ColumnDefinition Width="56" /><ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border x:Name="Badge" Width="32" Height="32" CornerRadius="16" Background="{DynamicResource ControlFillColorSecondaryBrush}" HorizontalAlignment="Left">
+                                            <TextBlock x:Name="RankTxt" Text="{Binding RankText}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextFillColorPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Cmd}" Style="{StaticResource Mono}" FontSize="11.5" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Impact}" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                                <TextBlock Text="{Binding Latency}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            </DockPanel>
+                                            <Grid x:Name="Track" Height="4" Margin="0,5,0,0">
+                                                <Border CornerRadius="2" Background="{DynamicResource ControlFillColorSecondaryBrush}" />
+                                                <Border CornerRadius="2" HorizontalAlignment="Left" Background="{DynamicResource AccentFillColorDefaultBrush}">
+                                                    <Border.Width>
+                                                        <MultiBinding Converter="{StaticResource Scale}">
+                                                            <Binding Path="Bar" />
+                                                            <Binding Path="ActualWidth" ElementName="Track" />
+                                                        </MultiBinding>
+                                                    </Border.Width>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="{Binding Targets}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <ui:Button Grid.Column="4" Content="{l:T Use}" VerticalAlignment="Center" Padding="14,5"
+                                                   Command="{Binding DataContext.UseRowCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsTop}" Value="True">
+                                        <Setter TargetName="Badge" Property="Background" Value="#EAB308" />
+                                        <Setter TargetName="RankTxt" Property="Foreground" Value="#1F1F1F" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </StackPanel>
+
+            <!-- Çalışmayanlar: varsayılan kapalı -->
+            <Expander Margin="0,16,0,0" Header="{Binding FailedHeader}" Visibility="{Binding Failed.Count, Converter={StaticResource Vis}}">
+                <ItemsControl ItemsSource="{Binding Failed}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Padding="4,9">
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                    <TextBlock Text="✗" FontWeight="Bold" Foreground="{Binding Passed, Converter={StaticResource OkBrush}}" VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{Binding Cmd}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding Status}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

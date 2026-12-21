@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\DPIPilot.Core\DPIPilot.Core.csproj" />
+    <ProjectReference Include="..\DPIPilot.Engine\DPIPilot.Engine.csproj" />
+    <InternalsVisibleTo Include="DPIPilot.Tests" />
+  </ItemGroup>
+</Project>

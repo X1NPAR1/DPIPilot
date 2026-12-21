@@ -1,0 +1,54 @@
+<UserControl x:Class="DPIPilot.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:l="clr-namespace:DPIPilot.App.Infrastructure">
+    <StackPanel>
+        <Border Style="{StaticResource Surface}" Padding="28">
+            <DockPanel>
+                <Image Source="pack://application:,,,/Assets/logo.png" Width="88" Height="88" Margin="0,0,24,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="DPI Pilot" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{l:T AboutTagline}" Style="{StaticResource PageSubtitle}" />
+                    <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Caption}" Margin="0,8,0,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <TextBlock Text="{l:T AboutVersions}" Style="{StaticResource SectionTitle}" />
+        <Border Style="{StaticResource Surface}">
+            <StackPanel>
+                <TextBlock Text="{Binding AppVersion}" Style="{StaticResource Body}" />
+                <TextBlock Text="{Binding GoodbyeDpiVersion}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                <TextBlock Text="{Binding Runtime}" Style="{StaticResource Body}" Margin="0,4,0,0" />
+                <TextBlock Text="{l:T AboutSeparate}" Style="{StaticResource Caption}" Margin="0,12,0,6" />
+                <Border Style="{StaticResource CodeBox}">
+                    <TextBlock Text="{Binding Hashes}" Style="{StaticResource Mono}" FontSize="11.5" />
+                </Border>
+                <WrapPanel Margin="0,14,0,0">
+                    <ui:Button Content="GoodbyeDPI · GitHub" Icon="{ui:SymbolIcon Open24}" Margin="0,0,8,0"
+                               Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/ValdikSS/GoodbyeDPI" />
+                    <ui:Button Content="0.2.3rc3 · Release" Icon="{ui:SymbolIcon Open24}" Margin="0,0,8,0"
+                               Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/ValdikSS/GoodbyeDPI/releases/tag/0.2.3rc3" />
+                    <ui:Button Content="WinDivert · GitHub" Icon="{ui:SymbolIcon Open24}"
+                               Command="{Binding OpenUrlCommand}" CommandParameter="https://github.com/basil00/WinDivert" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="{l:T AboutLicenses}" Style="{StaticResource SectionTitle}" />
+        <ui:CardExpander Header="GoodbyeDPI — GNU GPL v3.0" Icon="{ui:SymbolIcon DocumentText24}" Margin="0,0,0,4">
+            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                <TextBlock Text="{Binding GoodbyeDpiLicense}" Style="{StaticResource Mono}" FontSize="11" />
+            </ScrollViewer>
+        </ui:CardExpander>
+        <ui:CardExpander Header="WinDivert — GNU LGPL v3.0 / GPL v2.0" Icon="{ui:SymbolIcon DocumentText24}" Margin="0,0,0,4">
+            <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                <TextBlock Text="{Binding WinDivertLicense}" Style="{StaticResource Mono}" FontSize="11" />
+            </ScrollViewer>
+        </ui:CardExpander>
+        <ui:CardExpander Header="DPI Pilot — MIT" Icon="{ui:SymbolIcon DocumentText24}">
+            <TextBlock Style="{StaticResource Caption}" Text="DPI Pilot'un kendi kaynak kodu MIT lisanslıdır. GoodbyeDPI ve WinDivert değiştirilmeden, ayrı süreç olarak çalıştırılır; lisans metinleri ve kaynak bağlantıları THIRD_PARTY_NOTICES.md dosyasındadır." />
+        </ui:CardExpander>
+    </StackPanel>
+</UserControl>

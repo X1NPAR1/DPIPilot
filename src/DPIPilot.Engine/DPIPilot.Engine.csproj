@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\DPIPilot.Core\DPIPilot.Core.csproj" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" />
+    <InternalsVisibleTo Include="DPIPilot.Tests" />
+  </ItemGroup>
+</Project>
