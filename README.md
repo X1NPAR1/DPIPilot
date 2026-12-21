@@ -2,7 +2,50 @@
 
 GoodbyeDPI için modern Windows arayüzü ve **otomatik mod bulucu**. Tek bir EXE'dir: masaüstüne atın, çift tıklayın. Program sağlayıcınızda çalışan ayarı deneme yanılmayı sizin yerinize yaparak bulur, siz yalnızca tek tuşla açıp kapatırsınız.
 
-![Ana ekran](docs/screenshots/1-ana-ekran-koyu-100.png)
+**[⬇ En son sürümü indir (DPIPilot.exe)](https://github.com/X1NPAR1/DPIPilot/releases/latest)** · Kurulum gerekmez, .NET gerekmez, Windows 10/11 x64.
+
+![Ana ekran](docs/screenshots/1-ana-ekran-koyu-tam.png)
+
+## Ekran görüntüleri
+
+| Ana ekran | Otomatik Bul |
+|---|---|
+| ![Ana ekran, açık tema](docs/screenshots/1-ana-ekran-acik-tam.png) | ![Otomatik Bul sonuçları](docs/screenshots/2-otomatik-bul-ornek-koyu-tam.png) |
+| Büyük düğme ile aç/kapat. Hızlı testte her site için DNS → TCP → TLS → HTTPS adımları ayrı ayrı gösterilir. | Önerilen profil; gecikme, açılan siteler ve müdahale seviyesiyle sıralı liste. |
+
+| Profiller | Gelişmiş düzenleyici |
+|---|---|
+| ![Profiller](docs/screenshots/3-profiller-koyu-tam.png) | ![Düzenleyici](docs/screenshots/3-profiller-duzenleyici-koyu-tam.png) |
+
+| Ayarlar | Hakkında |
+|---|---|
+| ![Ayarlar](docs/screenshots/4-ayarlar-koyu-tam.png) | ![Hakkında](docs/screenshots/5-hakkinda-koyu-tam.png) |
+
+> Otomatik Bul ekran görüntüsündeki tarama sonuçları örnek veridir.
+
+## Nasıl çalışır?
+
+```
+ DPIPilot.exe (arayüz, tepsi, kısayol)
+   │
+   ├─ İlk açılış: gömülü resmi GoodbyeDPI + WinDivert → %LocalAppData%\DPIPilot\bin\ (SHA256 doğrulanır)
+   ├─ Her açılış: GitHub'da yeni DPI Pilot / GoodbyeDPI sürümü var mı? (doğrulanmadan kurulmaz)
+   │
+   ├─ "Aç" → goodbyedpi.exe <profil parametreleri>   (ayrı, gizli süreç; bekçi çökerse yeniden başlatır)
+   │            └─ WinDivert sürücüsü giden paketleri yakalar, SNI'yi bölerek DPI'nin görmesini engeller
+   │
+   └─ "Otomatik Bul" → her aday profil için:
+                goodbyedpi başlat → discord.com, gateway.discord.gg, … dene → google/microsoft bozuldu mu?
+                → geçenleri hız + müdahale seviyesine göre sırala → en iyisini öner
+```
+
+1. **Engeli ölçer.** DPI kapalıyken hedef siteler denenir. Her site için sırayla DNS çözümü, TCP bağlantısı, TLS el sıkışması (SNI) ve HTTPS isteği yapılır; hangi adımda kesildiği engelin türünü gösterir (DNS engeli mi, SNI/DPI engeli mi, IP engeli mi).
+2. **Profilleri dener.** Sağlayıcınıza (ASN'den tespit edilir) uygun profiller öne alınır. Her profil GoodbyeDPI ile gerçekten açılır ve aynı testler tekrarlanır. Bir profilin geçmesi için **tüm engelli sitelerin açılması ve normal sitelerin bozulmaması** gerekir.
+3. **Sıralar ve önerir.** Geçen profiller `ortalama gecikme + müdahale cezası` ile puanlanır. En hızlı ve en az müdahaleci olan #1 olarak önerilir; tek tuşla etkinleşir.
+4. **Arka planda korur.** GoodbyeDPI beklenmedik şekilde kapanırsa yeniden başlatılır. İsterseniz belirli aralıklarla bağlantı kontrol edilir ve bozulursa yeniden tarama önerilir.
+5. **Kendini günceller.** Her açılışta GitHub'daki en son DPI Pilot ve GoodbyeDPI sürümleri kontrol edilir. Dosyalar GitHub'ın yayımladığı SHA256 ile doğrulanmadan kurulmaz.
+
+Aynı anda yalnızca **bir profil** çalışabilir (iki GoodbyeDPI kopyası aynı paketleri iki kez işler). DPI açıkken başka profile geçerseniz program önce uyarır.
 
 ## Ne işe yarar?
 
